@@ -1,5 +1,5 @@
 import http.server
-from prometheus_client import start_http_server
+from prometheus_client import start_http_server, Counter
 
 REQUEST_COUNT = Counter("app_request_count", "Total HTTP request count")
 

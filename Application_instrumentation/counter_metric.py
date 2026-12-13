@@ -1,7 +1,7 @@
 import http.server
 from prometheus_client import start_http_server
 
-REQUEST_COUNT = Counter ("app_request_count", "Total HTTP request count")
+REQUEST_COUNT = Counter("app_request_count", "Total HTTP request count")
 
 class HandleRequest(http.server.BaseHTTPRequestHandler):
     def do_GET(self):

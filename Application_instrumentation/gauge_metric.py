@@ -6,6 +6,7 @@ from prometheus_client import start_http_server, Gauge
 #REQUEST_COUNT = Counter("app_request_count", "Total HTTP request count",['python_custom_app','endpoint'])
 
 REQUEST_IN_PROGRESS = Gauge('request_in_progress', "Number of Live Request on Application")
+REQUEST_LAST_EXECUTED = Gauge('request_last_served', "Time the application was last served")
 
 class HandleRequest(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -23,6 +24,7 @@ class HandleRequest(http.server.BaseHTTPRequestHandler):
             "</body></html>", "utf-8"
         ))
         self.wfile.close()
+        REQUEST_LAST_EXECUTED.set(time.time())
         REQUEST_IN_PROGRESS.dec()
 
 if __name__ == "__main__":

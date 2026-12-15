@@ -1,5 +1,6 @@
 
 import http.server
+import time    
 from prometheus_client import start_http_server, Gauge
 
 #REQUEST_COUNT = Counter("app_request_count", "Total HTTP request count",['python_custom_app','endpoint'])
@@ -11,6 +12,7 @@ class HandleRequest(http.server.BaseHTTPRequestHandler):
         #REQUEST_COUNT.inc()
         #REQUEST_COUNT.labels('get_function',self.path).inc()
         REQUEST_IN_PROGRESS.inc()
+        time.sleep(5)
         self.send_response(200)
         self.send_header("Content-type", "text/html")
         self.end_headers()

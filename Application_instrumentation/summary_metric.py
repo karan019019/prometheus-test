@@ -2,10 +2,11 @@ import http.server
 import time
 from prometheus_client import start_http_server, Summary
 
-REQUEST_LATENCY_TIME= Summary('request_latency_time','Response latency in seconds')
+REQUEST_LATENCY_TIME = Summary('request_latency_time', 'Response latency in seconds')
+
 class HandleRequest(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        startTime=time.time()
+        startTime = time.time()
         self.send_response(200)
         time.sleep(3)
         self.send_header("Content-type", "text/html")
@@ -16,8 +17,8 @@ class HandleRequest(http.server.BaseHTTPRequestHandler):
             "<center><h2>Welcome to our First Python Application.</h2></center>"
             "</body></html>", "utf-8"
         ))
-        end_Time= time.time() - startTime
-       REQUEST_LATENCY_TIME.observe(end_Time)
+        end_Time = time.time() - startTime
+        REQUEST_LATENCY_TIME.observe(end_Time)
 
 if __name__ == "__main__":
     # Start Prometheus metrics server on port 8000

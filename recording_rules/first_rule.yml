@@ -10,13 +10,25 @@ groups:
   - name: memory_computation
     rules:
       - record: job:idle_memory_seconds
-        expr: (node_memory_MemFree_bytes/node_memory_MemTotal_bytes)*100
+        expr: (node_memory_MemFree_bytes / node_memory_MemTotal_bytes) * 100
 
       - record: job:non_idle_memory_seconds
-        expr: (1-(node_memory_MemFree_bytes/node_memory_MemTotal_bytes))*100
+        expr: (1 - (node_memory_MemFree_bytes / node_memory_MemTotal_bytes)) * 100
 
   - name: node_alert
     rules:
       - alert: node_exporter
         expr: up{job="node_exporter"} == 0
         for: 2m
+
+        labels:
+          severity: critical
+          team: monitoring
+
+        annotations:
+          summary: "Node Exporter is DOWN"
+          description: "Node Exporter is not responding on {{ $labels.instance }} for more than 2 minutes."
+          server: "{{ $labels.instance }}"
+          job: "{{ $labels.job }}"
+          impact: "Prometheus cannot collect Node Exporter metrics from this server."
+          action: "Check the Node Exporter process and port 9100."

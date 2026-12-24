@@ -1,21 +1,22 @@
 groups:
   - name: cpu_computation
     rules:
-    - record: job:idle_cpu_seconds:avg_per_minute
-      expr: avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[1m]))
+      - record: job:idle_cpu_seconds:avg_per_minute
+        expr: avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[1m]))
 
-    - record: job:non_idle_cpu_seconds:avg_per_minute
-      expr: avg without (cpu) (rate(node_cpu_seconds_total{mode!="idle"}[1m]))
+      - record: job:non_idle_cpu_seconds:avg_per_minute
+        expr: avg without (cpu) (rate(node_cpu_seconds_total{mode!="idle"}[1m]))
 
   - name: memory_computation
     rules:
-    - record: job:idle_memory_seconds
-      expr: (node_memory_MemFree_bytes/node_memory_MemTotal_bytes)*100
+      - record: job:idle_memory_seconds
+        expr: (node_memory_MemFree_bytes/node_memory_MemTotal_bytes)*100
 
-    - record: job:non_idle_memory_seconds
-      expr: (1-(node_memory_MemFree_bytes/node_memory_MemTotal_bytes))*100
+      - record: job:non_idle_memory_seconds
+        expr: (1-(node_memory_MemFree_bytes/node_memory_MemTotal_bytes))*100
 
-   - name: node_alert
-     rules:
-     - alert: node_exporter
-       expr: up{job="node_exporter"} == 0
+  - name: node_alert
+    rules:
+      - alert: node_exporter
+        expr: up{job="node_exporter"} == 0
+        for: 2m

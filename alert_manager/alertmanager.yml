@@ -1,0 +1,12 @@
+route:
+  receiver: admin
+
+recevier:
+  - name: admin
+    email_config:
+      - to : "kkanojia210296@gmail.com"
+        from: "kanojiya.karan1919@gmail.com" 
+        smarthost: smtp.gmail.com:587
+        auth_username: "kanojiya.karan1919@gmail.com"
+        auth_identity: "kanojiya.karan1919@gmail.com"
+        auth_password: "16-digit-password"

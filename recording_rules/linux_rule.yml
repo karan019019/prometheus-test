@@ -1,0 +1,67 @@
+groups:
+  - name: linux-rules
+    rules:
+
+      # 1. Node Exporter Down
+      - alert: NodeExporterDown
+        expr: up{job="node_exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          app_type: linux
+          category: server
+        annotations:
+          summary: "Node Exporter is down for more than 2 minutes"
+          description: "Node Exporter on {{ $labels.instance }} is down."
+
+      # 2. Memory Available Percentage Recording Rule
+      - record: job:node_memory_available:percentage
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100
+
+      # 3. Memory Usage Between 60% and 75%
+      - alert: NodeMemoryUsageAbove60
+        expr: |
+          (100 - job:node_memory_available:percentage > 60)
+          and
+          (100 - job:node_memory_available:percentage < 75)
+        for: 2m
+        labels:
+          severity: warning
+          app_type: linux
+          category: memory
+        annotations:
+          summary: "Node memory usage is above 60%"
+          description: "Node memory usage on {{ $labels.instance }} is {{ $value }}%."
+
+      # 4. Memory Usage 75% or Above
+      - alert: NodeMemoryUsageAbove75
+        expr: (100 - job:node_memory_available:percentage) >= 75
+        for: 2m
+        labels:
+          severity: critical
+          app_type: linux
+          category: memory
+        annotations:
+          summary: "Node memory usage is 75% or above"
+          description: "Node memory usage on {{ $labels.instance }} is {{ $value }}%."
+
+      # 5. Free Disk Space Below 30%
+      - alert: NodeFreeDiskSpaceLess30
+        expr: |
+          (
+            sum by (instance) (
+              node_filesystem_avail_bytes{fstype!=""}
+            )
+            /
+            sum by (instance) (
+              node_filesystem_size_bytes{fstype!=""}
+            )
+          ) * 100 < 30
+        for: 2m
+        labels:
+          severity: warning
+          app_type: linux
+          category: disk
+        annotations:
+          summary: "Node free disk space is running out"
+          description: "Node {{ $labels.instance }} has less than 30% available disk space."

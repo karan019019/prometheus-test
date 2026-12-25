@@ -1,0 +1,63 @@
+global:
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'monitoring@example.com'
+  smtp_auth_username: 'monitoring@example.com'
+  smtp_auth_password: 'YOUR_SMTP_APP_PASSWORD'
+  smtp_require_tls: true
+
+route:
+  receiver: default-team
+
+  group_by: ['alertname', 'app_type', 'severity']
+
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+  routes:
+
+    # Critical Linux Alerts
+    - matchers:
+        - app_type="linux"
+        - severity="critical"
+      receiver: linux-admin
+
+    # Warning Linux Alerts
+    - matchers:
+        - app_type="linux"
+        - severity="warning"
+      receiver: linux-support
+
+    # Critical Python Alerts
+    - matchers:
+        - app_type="python"
+        - severity="critical"
+      receiver: python-critical-team
+
+    # Warning Python Alerts
+    - matchers:
+        - app_type="python"
+        - severity="warning"
+      receiver: python-developer
+
+receivers:
+
+  - name: default-team
+    email_configs:
+      - to: 'monitoring@example.com'
+
+  - name: linux-admin
+    email_configs:
+      - to: 'linux-admin@example.com'
+
+  - name: linux-support
+    email_configs:
+      - to: 'linux-support@example.com'
+
+  - name: python-critical-team
+    email_configs:
+      - to: 'developer@example.com,manager@example.com'
+
+  - name: python-developer
+    email_configs:
+      - to: 'developer@example.com'
